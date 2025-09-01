@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Daily Discipline Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        input, textarea {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: #000;
+            min-height: 100vh;
+            color: #fff;
+            padding-bottom: 80px;
+            overscroll-behavior: contain;
+        }
+
+        .header {
+            background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #222;
+        }
+
+        .date-display {
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Health Scores Dashboard */
+        .scores-dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 15px;
+            background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+            border-radius: 20px;
+            margin: 0 20px 20px;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 15px 10px;
+        }
+
+        .score-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .score-label {
+            font-size: 10px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .health-score { color: #00ff88; }
+        .consistency-score { color: #fbbf24; }
+        .completion-score { color: #6366f1; }
+
+        /* Copy Yesterday Button */
+        .copy-yesterday-section {
+            padding: 0 20px 20px;
+        }
+
+        .copy-yesterday-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            touch-action: manipulation;
+        }
+
+        .copy-yesterday-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Exercise Grid */
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 0 20px 20px;
+        }
+
+        .exercise-card {
+            background: #0f0f0f;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #1a1a1a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            touch-action: manipulation;
+        }
+
+        .exercise-card:active {
+            transform: scale(0.98);
+        }
+
+        .exercise-card.completed {
+            background: linear-gradient(135deg, #00ff8810, #00cc6610);
+            border-color: #00ff88;
+        }
+
+        .delete-exercise-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 24px;
+            height: 24px;
+            background: #ff3366;
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+            z-index: 10;
+        }
+
+        .edit-mode .delete-exercise-btn {
+            display: block;
+        }
+
+        .exercise-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .exercise-name {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .exercise-count {
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .exercise-target {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .exercise-progress {
+            height: 4px;
+            background: #1a1a1a;
+            border-radius: 2px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .exercise-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00cc66);
+            transition: width 0.5s ease;
+        }
+
+        /* Add Exercise Card */
+        .add-exercise-card {
+            background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+            border: 2px dashed #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            min-height: 150px;
+        }
+
+        .add-exercise-icon {
+            font-size: 32px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .add-exercise-text {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Quick Add Section */
+        .quick-add-section {
+            padding: 0 20px 20px;
+        }
+
+        .quick-add-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .quick-btn {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .quick-btn:active {
+            background: #00ff88;
+            color: #000;
+            transform: scale(0.95);
+        }
+
+        /* Month Overview */
+        .month-overview {
+            background: #0f0f0f;
+            margin: 20px;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #1a1a1a;
+        }
+
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 15px;
+        }
+
+        .month-day {
+            aspect-ratio: 1;
+            background: #1a1a1a;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            position: relative;
+        }
+
+        .month-day.completed {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #000;
+        }
+
+        .month-day.partial {
+            background: linear-gradient(135deg, #666, #444);
+        }
+
+        .month-day.today {
+            border: 2px solid #00ff88;
+        }
+
+        .month-day-number {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .month-day-percent {
+            font-size: 9px;
+            opacity: 0.8;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #333;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 20px;
+            background: #0a0a0a;
+            border: 2px solid #333;
+            color: #fff;
+            font-size: 32px;
+            text-align: center;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .modal-input-small {
+            font-size: 18px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .modal-btn.cancel {
+            background: #333;
+            color: #fff;
+        }
+
+        .modal-btn.save {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #000;
+        }
+
+        .modal-btn.delete {
+            background: linear-gradient(135deg, #ff3366, #ff1744);
+            color: #fff;
+            grid-column: 1 / -1;
+            margin-top: 10px;
+        }
+
+        /* Edit Mode Toggle */
+        .edit-mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 101;
+            background: #333;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .edit-mode-toggle.active {
+            background: #ff3366;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0a0a0a;
+            border-top: 1px solid #222;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #666;
+            padding: 10px;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            touch-action: manipulation;
+        }
+
+        .nav-btn.active {
+            color: #00ff88;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Settings Page Styles */
+        .settings-section {
+            background: #0f0f0f;
+            margin: 0 20px 20px;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #1a1a1a;
+        }
+
+        .settings-title {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .discipline-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #1a1a1a;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .discipline-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .discipline-icon-display {
+            font-size: 24px;
+        }
+
+        .discipline-name-display {
+            font-size: 14px;
+            color: #fff;
+        }
+
+        .discipline-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .target-adjust-btn {
+            width: 32px;
+            height: 32px;
+            background: #2a2a2a;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+            touch-action: manipulation;
+        }
+
+        .target-value {
+            min-width: 40px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #000;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            touch-action: manipulation;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff3366, #ff1744);
+            color: #fff;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 375px) {
+            .exercise-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-add-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Prevent pull-to-refresh on mobile */
+        body {
+            overscroll-behavior-y: contain;
+        }
+    </style>
+</head>
+<body>
+    <!-- Add/Edit Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title" id="modal-title">Add Reps</div>
+            <input type="number" class="modal-input" id="modal-input" placeholder="0" inputmode="numeric">
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+                <button class="modal-btn save" onclick="saveModal()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Discipline Modal -->
+    <div id="add-discipline-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">Add New Discipline</div>
+            <input type="text" class="modal-input modal-input-small" id="discipline-name" placeholder="Discipline Name">
+            <input type="text" class="modal-input modal-input-small" id="discipline-icon" placeholder="Icon (emoji)" maxlength="2">
+            <input type="number" class="modal-input modal-input-small" id="discipline-target" placeholder="Daily Target" inputmode="numeric">
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeAddDisciplineModal()">Cancel</button>
+                <button class="modal-btn save" onclick="saveNewDiscipline()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Discipline Modal -->
+    <div id="edit-discipline-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">Edit Discipline</div>
+            <input type="text" class="modal-input modal-input-small" id="edit-discipline-name" placeholder="Discipline Name">
+            <input type="text" class="modal-input modal-input-small" id="edit-discipline-icon" placeholder="Icon (emoji)" maxlength="2">
+            <input type="number" class="modal-input modal-input-small" id="edit-discipline-target" placeholder="Daily Target" inputmode="numeric">
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeEditDisciplineModal()">Cancel</button>
+                <button class="modal-btn save" onclick="saveEditDiscipline()">Save</button>
+            </div>
+            <button class="modal-btn delete" onclick="deleteDiscipline()">Delete Discipline</button>
+        </div>
+    </div>
+
+    <!-- Edit Mode Toggle -->
+    <button id="edit-mode-toggle" class="edit-mode-toggle" onclick="toggleEditMode()">Edit</button>
+
+    <!-- Today Page -->
+    <div id="page-today" class="page active">
+        <div class="header">
+            <div class="date-display" id="current-date"></div>
+            
+            <div class="scores-dashboard">
+                <div class="score-item">
+                    <div class="score-value health-score" id="health-score">0</div>
+                    <div class="score-label">Health</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value consistency-score" id="consistency-score">0%</div>
+                    <div class="score-label">7-Day Streak</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value completion-score" id="today-completion">0%</div>
+                    <div class="score-label">Today</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="copy-yesterday-section">
+            <button class="copy-yesterday-btn" onclick="copyFromYesterday()">
+                <span>📋</span>
+                <span>Copy Yesterday's Progress</span>
+            </button>
+        </div>
+
+        <div class="exercise-grid" id="exercise-grid"></div>
+
+        <div class="quick-add-section">
+            <div style="font-size: 12px; color: #666; margin-bottom: 10px; text-align: center;">QUICK ADD TO ALL</div>
+            <div class="quick-add-grid">
+                <button class="quick-btn" onclick="quickAddAll(5)">+5</button>
+                <button class="quick-btn" onclick="quickAddAll(10)">+10</button>
+                <button class="quick-btn" onclick="quickAddAll(15)">+15</button>
+                <button class="quick-btn" onclick="quickAddAll(20)">+20</button>
+                <button class="quick-btn" onclick="quickAddAll(25)">+25</button>
+            </div>
+        </div>
+
+        <div class="month-overview">
+            <div style="font-size: 14px; color: #888; margin-bottom: 10px;">THIS MONTH</div>
+            <div class="month-grid" id="month-overview-grid"></div>
+        </div>
+    </div>
+
+    <!-- Settings Page -->
+    <div id="page-settings" class="page">
+        <div class="header">
+            <div class="date-display">Settings</div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-title">Manage Disciplines</div>
+            <div id="disciplines-list"></div>
+            <button class="btn-primary" onclick="openAddDisciplineModal()" style="margin-top: 15px;">+ Add New Discipline</button>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-title">Data Management</div>
+            <button class="btn-primary" onclick="exportData()">Export Data (JSON)</button>
+            <button class="btn-primary" onclick="document.getElementById('import-file').click()" style="margin-top: 10px;">Import Data</button>
+            <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importData(event)">
+            <button class="btn-primary btn-danger" onclick="resetData()" style="margin-top: 20px;">Reset All Data</button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-bar">
+        <button class="nav-btn active" onclick="showPage('today', event)">
+            <span class="nav-icon">💪</span>
+            <span>Today</span>
+        </button>
+        <button class="nav-btn" onclick="showPage('settings', event)">
+            <span class="nav-icon">⚙️</span>
+            <span>Settings</span>
+        </button>
+    </div>
+
+    <script>
+        // Initialize default disciplines if none exist
+        if(!localStorage.getItem('disciplines')) {
+            localStorage.setItem('disciplines', JSON.stringify([
+                {id: 'pushups', name: 'Push-ups', target: 50, icon: '💪'},
+                {id: 'situps', name: 'Sit-ups', target: 50, icon: '🏋️'},
+                {id: 'pullups', name: 'Pull-ups', target: 10, icon: '🤸'},
+                {id: 'squats', name: 'Squats', target: 50, icon: '🦵'}
+            ]));
+        }
+
+        let currentExercise = null;
+        let editingDisciplineIndex = null;
+        let isEditMode = false;
+
+        // Get timezone-adjusted date key
+        function getTodayKey() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Get yesterday's key
+        function getYesterdayKey() {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const year = yesterday.getFullYear();
+            const month = String(yesterday.getMonth() + 1).padStart(2, '0');
+            const day = String(yesterday.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Toggle edit mode
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            document.body.classList.toggle('edit-mode');
+            document.getElementById('edit-mode-toggle').classList.toggle('active');
+            document.getElementById('edit-mode-toggle').textContent = isEditMode ? 'Done' : 'Edit';
+            loadToday();
+        }
+
+        // Open modal for adding reps
+        function openModal(exerciseName) {
+            if (isEditMode) return;
+            console.log('Opening modal for:', exerciseName);
+            currentExercise = exerciseName;
+            document.getElementById('modal-title').textContent = 'Add ' + exerciseName;
+            document.getElementById('modal-input').value = '';
+            document.getElementById('modal').classList.add('active');
+            setTimeout(() => document.getElementById('modal-input').focus(), 100);
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            currentExercise = null;
+        }
+
+        // Save modal
+        function saveModal() {
+            const value = parseInt(document.getElementById('modal-input').value) || 0;
+            console.log('Saving modal - Exercise:', currentExercise, 'Value:', value);
+            if(value > 0 && currentExercise) {
+                addReps(currentExercise, value);
+                closeModal();
+            }
+        }
+
+        // Add reps with validation
+        function addReps(exerciseName, amount) {
+            try {
+                const disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+                const discipline = disciplines.find(d => d.name === exerciseName);
+                
+                if (!discipline) {
+                    console.error('Discipline not found:', exerciseName);
+                    alert('Error: Discipline not found');
+                    return;
+                }
+                
+                const todayKey = getTodayKey();
+                const data = JSON.parse(localStorage.getItem('day_' + todayKey) || '{}');
+                
+                // Only update the specific discipline
+                data[discipline.id] = (data[discipline.id] || 0) + amount;
+                
+                console.log('Adding', amount, 'reps to', discipline.name, '(id:', discipline.id, ')');
+                console.log('Updated data:', data);
+                
+                localStorage.setItem('day_' + todayKey, JSON.stringify(data));
+                
+                loadToday();
+                calculateScores();
+            } catch(e) {
+                console.error('Error adding reps:', e);
+                alert('Error saving data. Please try again.');
+            }
+        }
+
+        // Quick add to all
+        function quickAddAll(amount) {
+            try {
+                const disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+                const todayKey = getTodayKey();
+                const data = JSON.parse(localStorage.getItem('day_' + todayKey) || '{}');
+                
+                disciplines.forEach(discipline => {
+                    data[discipline.id] = (data[discipline.id] || 0) + amount;
+                });
+                
+                localStorage.setItem('day_' + todayKey, JSON.stringify(data));
+                loadToday();
+                calculateScores();
+                
+                // Visual feedback - Fixed to handle event properly
+                if (event && event.target) {
+                    const btn = event.target;
+                    btn.style.background = '#00ff88';
+                    btn.style.color = '#000';
+                    setTimeout(() => {
+                        btn.style.background = '';
+                        btn.style.color = '';
+                    }, 200);
+                }
+            } catch(e) {
+                console.error('Error in quick add:', e);
+            }
+        }
+
+        // Copy from yesterday
+        function copyFromYesterday() {
+            const yesterdayKey = getYesterdayKey();
+            const yesterdayData = localStorage.getItem('day_' + yesterdayKey);
+            
+            if (!yesterdayData || yesterdayData === '{}') {
+                alert('No data from yesterday to copy');
+                return;
+            }
+            
+            const todayKey = getTodayKey();
+            const todayData = localStorage.getItem('day_' + todayKey);
+            
+            if (todayData && todayData !== '{}') {
+                if (!confirm('This will overwrite today\'s progress. Continue?')) {
+                    return;
+                }
+            }
+            
+            try {
+                const data = JSON.parse(yesterdayData);
+                // Remove sleep data when copying
+                delete data.sleep;
+                delete data.bedtime;
+                delete data.waketime;
+                
+                localStorage.setItem('day_' + todayKey, JSON.stringify(data));
+                loadToday();
+                calculateScores();
+                
+                // Visual feedback
+                const btn = event.currentTarget;
+                btn.style.background = '#00ff88';
+                setTimeout(() => {
+                    btn.style.background = '';
+                }, 300);
+            } catch(e) {
+                console.error('Error copying data:', e);
+                alert('Error copying yesterday\'s data');
+            }
+        }
+
+        // Load today's data
+        function loadToday() {
+            const disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            const todayKey = getTodayKey();
+            const data = JSON.parse(localStorage.getItem('day_' + todayKey) || '{}');
+            
+            let html = '';
+            disciplines.forEach((disc, index) => {
+                const current = data[disc.id] || 0;
+                const percent = Math.min((current / disc.target) * 100, 100);
+                const completed = current >= disc.target ? ' completed' : '';
+                
+                // Escape the name for the onclick attribute
+                const escapedName = disc.name.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                
+                html += `<div class="exercise-card${completed}" onclick="openModal('${escapedName}')">`;
+                if (isEditMode) {
+                    html += `<button class="delete-exercise-btn" onclick="event.stopPropagation(); openEditDisciplineModal(${index})">✏️</button>`;
+                }
+                html += `<div class="exercise-icon">${disc.icon || '💪'}</div>`;
+                html += `<div class="exercise-name">${disc.name}</div>`;
+                html += `<div class="exercise-count">${current}</div>`;
+                html += `<div class="exercise-target">of ${disc.target}</div>`;
+                html += '<div class="exercise-progress">';
+                html += `<div class="exercise-progress-bar" style="width:${percent}%"></div>`;
+                html += '</div>';
+                html += '</div>';
+            });
+            
+            // Add "Add Discipline" card
+            html += '<div class="exercise-card add-exercise-card" onclick="openAddDisciplineModal()">';
+            html += '<div class="add-exercise-icon">➕</div>';
+            html += '<div class="add-exercise-text">Add Discipline</div>';
+            html += '</div>';
+            
+            document.getElementById('exercise-grid').innerHTML = html;
+            
+            // Update date
+            const date = new Date();
+            document.getElementById('current-date').textContent = date.toLocaleDateString('en-US', {
+                weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+            });
+            
+            loadMonthOverview();
+        }
+
+        // Load month overview
+        function loadMonthOverview() {
+            const today = new Date();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+            const todayDate = today.getDate();
+            
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const lastDay = new Date(currentYear, currentMonth + 1, 0);
+            const disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            
+            let html = '';
+            
+            // Add day headers
+            ['S','M','T','W','T','F','S'].forEach(day => {
+                html += `<div style="text-align: center; color: #666; font-size: 10px;">${day}</div>`;
+            });
+            
+            // Add padding for first week
+            for(let p = 0; p < firstDay.getDay(); p++) {
+                html += '<div></div>';
+            }
+            
+            // Add days
+            for(let day = 1; day <= lastDay.getDate(); day++) {
+                const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const data = JSON.parse(localStorage.getItem('day_' + dateKey) || '{}');
+                
+                let dayPercent = 0;
+                disciplines.forEach(disc => {
+                    const amount = data[disc.id] || 0;
+                    dayPercent += Math.min((amount / disc.target) * 100, 100) / disciplines.length;
+                });
+                dayPercent = Math.round(dayPercent);
+                
+                const status = dayPercent >= 100 ? ' completed' : dayPercent > 0 ? ' partial' : '';
+                const isToday = day === todayDate ? ' today' : '';
+                
+                html += `<div class="month-day${status}${isToday}">`;
+                html += `<div class="month-day-number">${day}</div>`;
+                if(dayPercent > 0) {
+                    html += `<div class="month-day-percent">${dayPercent}%</div>`;
+                }
+                html += '</div>';
+            }
+            
+            document.getElementById('month-overview-grid').innerHTML = html;
+        }
+
+        // Calculate scores
+        function calculateScores() {
+            const today = new Date();
+            const todayKey = getTodayKey();
+            const disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            
+            // Calculate 7-day streak
+            let streakDays = 0;
+            for(let i = 0; i < 7; i++) {
+                const d = new Date();
+                d.setDate(today.getDate() - i);
+                const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const data = JSON.parse(localStorage.getItem('day_' + dateKey) || '{}');
+                
+                let dayComplete = true;
+                disciplines.forEach(disc => {
+                    if((data[disc.id] || 0) < disc.target) {
+                        dayComplete = false;
+                    }
+                });
+                
+                if(dayComplete && disciplines.length > 0) {
+                    streakDays++;
+                } else if(i > 0) { // Don't break on today if incomplete
+                    break;
+                }
+            }
+            
+            // Calculate today's completion
+            const todayData = JSON.parse(localStorage.getItem('day_' + todayKey) || '{}');
+            let todayCompletion = 0;
+            
+            if(disciplines.length > 0) {
+                disciplines.forEach(disc => {
+                    const percent = Math.min((todayData[disc.id] || 0) / disc.target * 100, 100);
+                    todayCompletion += percent / disciplines.length;
+                });
+            }
+            todayCompletion = Math.round(todayCompletion);
+            
+            // Calculate health score (combination of streak and completion)
+            const healthScore = Math.round((streakDays / 7) * 50 + (todayCompletion / 100) * 50);
+            
+            // Update UI
+            document.getElementById('health-score').textContent = healthScore;
+            document.getElementById('consistency-score').textContent = streakDays + ' days';
+            document.getElementById('today-completion').textContent = todayCompletion + '%';
+        }
+
+        // Discipline Management
+        function openAddDisciplineModal() {
+            document.getElementById('discipline-name').value = '';
+            document.getElementById('discipline-icon').value = '';
+            document.getElementById('discipline-target').value = '';
+            document.getElementById('add-discipline-modal').classList.add('active');
+            setTimeout(() => document.getElementById('discipline-name').focus(), 100);
+        }
+
+        function closeAddDisciplineModal() {
+            document.getElementById('add-discipline-modal').classList.remove('active');
+        }
+
+        function saveNewDiscipline() {
+            const name = document.getElementById('discipline-name').value.trim();
+            const icon = document.getElementById('discipline-icon').value.trim() || '💪';
+            const target = parseInt(document.getElementById('discipline-target').value) || 50;
+            
+            if(!name) {
+                alert('Please enter a discipline name');
+                return;
+            }
+            
+            const disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            const id = name.toLowerCase().replace(/\s+/g, '');
+            
+            // Check for duplicate
+            if(disciplines.find(d => d.id === id)) {
+                alert('A discipline with this name already exists');
+                return;
+            }
+            
+            disciplines.push({
+                id: id,
+                name: name,
+                icon: icon,
+                target: target
+            });
+            
+            localStorage.setItem('disciplines', JSON.stringify(disciplines));
+            closeAddDisciplineModal();
+            loadToday();
+            loadSettings();
+            calculateScores();
+        }
+
+        function openEditDisciplineModal(index) {
+            event.stopPropagation();
+            const disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            const disc = disciplines[index];
+            
+            editingDisciplineIndex = index;
+            document.getElementById('edit-discipline-name').value = disc.name;
+            document.getElementById('edit-discipline-icon').value = disc.icon;
+            document.getElementById('edit-discipline-target').value = disc.target;
+            document.getElementById('edit-discipline-modal').classList.add('active');
+        }
+
+        function closeEditDisciplineModal() {
+            document.getElementById('edit-discipline-modal').classList.remove('active');
+            editingDisciplineIndex = null;
+        }
+
+        function saveEditDiscipline() {
+            const disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            const name = document.getElementById('edit-discipline-name').value.trim();
+            const icon = document.getElementById('edit-discipline-icon').value.trim() || '💪';
+            const target = parseInt(document.getElementById('edit-discipline-target').value) || 50;
+            
+            if(!name) {
+                alert('Please enter a discipline name');
+                return;
+            }
+            
+            disciplines[editingDisciplineIndex] = {
+                id: disciplines[editingDisciplineIndex].id,
+                name: name,
+                icon: icon,
+                target: target
+            };
+            
+            localStorage.setItem('disciplines', JSON.stringify(disciplines));
+            closeEditDisciplineModal();
+            loadToday();
+            loadSettings();
+            calculateScores();
+        }
+
+        function deleteDiscipline() {
+            if(!confirm('Delete this discipline? This cannot be undone.')) {
+                return;
+            }
+            
+            const disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            disciplines.splice(editingDisciplineIndex, 1);
+            localStorage.setItem('disciplines', JSON.stringify(disciplines));
+            
+            closeEditDisciplineModal();
+            loadToday();
+            loadSettings();
+            calculateScores();
+        }
+
+        // Load settings
+        function loadSettings() {
+            const disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            let html = '';
+            
+            disciplines.forEach((disc, i) => {
+                html += '<div class="discipline-item">';
+                html += '<div class="discipline-info">';
+                html += `<div class="discipline-icon-display">${disc.icon}</div>`;
+                html += `<div class="discipline-name-display">${disc.name}</div>`;
+                html += '</div>';
+                html += '<div class="discipline-controls">';
+                html += `<button class="target-adjust-btn" onclick="adjustTarget(${i}, -5)">−</button>`;
+                html += `<div class="target-value">${disc.target}</div>`;
+                html += `<button class="target-adjust-btn" onclick="adjustTarget(${i}, 5)">+</button>`;
+                html += '</div>';
+                html += '</div>';
+            });
+            
+            document.getElementById('disciplines-list').innerHTML = html;
+        }
+
+        // Adjust target
+        function adjustTarget(index, delta) {
+            const disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            disciplines[index].target = Math.max(5, disciplines[index].target + delta);
+            localStorage.setItem('disciplines', JSON.stringify(disciplines));
+            loadSettings();
+            calculateScores();
+        }
+
+        // Export data
+        function exportData() {
+            const data = {
+                disciplines: JSON.parse(localStorage.getItem('disciplines') || '[]'),
+                days: {}
+            };
+            
+            // Get all day data
+            for(let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if(key && key.startsWith('day_')) {
+                    data.days[key] = JSON.parse(localStorage.getItem(key));
+                }
+            }
+            
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `discipline-tracker-${getTodayKey()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Import data
+        function importData(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if(!confirm('This will replace all existing data. Continue?')) {
+                        return;
+                    }
+                    
+                    // Clear existing day data
+                    const keysToRemove = [];
+                    for(let i = 0; i < localStorage.length; i++) {
+                        const key = localStorage.key(i);
+                        if(key && key.startsWith('day_')) {
+                            keysToRemove.push(key);
+                        }
+                    }
+                    keysToRemove.forEach(key => localStorage.removeItem(key));
+                    
+                    // Import new data
+                    if(data.disciplines) {
+                        localStorage.setItem('disciplines', JSON.stringify(data.disciplines));
+                    }
+                    
+                    if(data.days) {
+                        for(const key in data.days) {
+                            localStorage.setItem(key, JSON.stringify(data.days[key]));
+                        }
+                    }
+                    
+                    loadToday();
+                    loadSettings();
+                    calculateScores();
+                    alert('Data imported successfully!');
+                } catch(err) {
+                    alert('Error importing data. Please check the file format.');
+                    console.error('Import error:', err);
+                }
+            };
+            reader.readAsText(file);
+            
+            // Clear the input
+            event.target.value = '';
+        }
+
+        // Show page
+        function showPage(page, event) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById('page-' + page).classList.add('active');
+            if(event && event.target) {
+                event.target.closest('.nav-btn').classList.add('active');
+            }
+            
+            // Show/hide edit button
+            document.getElementById('edit-mode-toggle').style.display = page === 'today' ? 'block' : 'none';
+            
+            if(page === 'settings') loadSettings();
+        }
+
+        // Reset data
+        function resetData() {
+            if(confirm('Delete all data? This cannot be undone.')) {
+                if(confirm('Are you absolutely sure? All your progress will be lost.')) {
+                    localStorage.clear();
+                    location.reload();
+                }
+            }
+        }
+
+        // Prevent accidental navigation
+        window.addEventListener('beforeunload', function(e) {
+            const todayKey = getTodayKey();
+            const todayData = localStorage.getItem('day_' + todayKey);
+            if(todayData && todayData !== '{}') {
+                // Data exists for today, no need to warn
+                return undefined;
+            }
+        });
+
+        // Handle Enter key in modals
+        document.getElementById('modal-input').addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') saveModal();
+        });
+
+        document.getElementById('discipline-name').addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') {
+                document.getElementById('discipline-icon').focus();
+            }
+        });
+
+        document.getElementById('discipline-icon').addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') {
+                document.getElementById('discipline-target').focus();
+            }
+        });
+
+        document.getElementById('discipline-target').addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') saveNewDiscipline();
+        });
+
+        // Initialize
+        loadToday();
+        calculateScores();
+        
+        // Check for PWA install prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        // Periodic save check
+        setInterval(() => {
+            try {
+                // Test localStorage is working
+                const testKey = '__test__';
+                localStorage.setItem(testKey, '1');
+                localStorage.removeItem(testKey);
+            } catch(e) {
+                console.error('localStorage not available:', e);
+                alert('Storage error detected. Your data may not save properly.');
+            }
+        }, 30000); // Check every 30 seconds
+    </script>
+</body>
+</html>

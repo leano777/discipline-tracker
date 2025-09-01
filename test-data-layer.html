@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Layer Test - Daily Discipline Tracker</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #00ff88;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            background: #0f0f0f;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .test-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #6366f1;
+            margin-bottom: 15px;
+        }
+        
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+        
+        .success {
+            background: #00ff8820;
+            border: 1px solid #00ff88;
+            color: #00ff88;
+        }
+        
+        .error {
+            background: #ff336620;
+            border: 1px solid #ff3366;
+            color: #ff3366;
+        }
+        
+        .info {
+            background: #6366f120;
+            border: 1px solid #6366f1;
+            color: #a5b4fc;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover {
+            transform: scale(1.02);
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        #output {
+            background: #0a0a0a;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Data Layer Test Suite</h1>
+    
+    <div class="test-section">
+        <div class="test-title">Test Controls</div>
+        <div class="button-group">
+            <button onclick="runAllTests()">🚀 Run All Tests</button>
+            <button onclick="testMigration()">🔄 Test Migration</button>
+            <button onclick="testDisciplineService()">💪 Test Disciplines</button>
+            <button onclick="testProgressService()">📊 Test Progress</button>
+            <button onclick="testBackwardCompatibility()">🔙 Test Compatibility</button>
+            <button onclick="clearTestData()">🗑️ Clear Test Data</button>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <div class="test-title">Current Data Status</div>
+        <button onclick="showCurrentData()">📋 Show Current Data</button>
+        <button onclick="exportDebugData()">💾 Export Debug Data</button>
+    </div>
+    
+    <div id="output"></div>
+
+    <script type="module">
+        // Import the data layer modules
+        import { getDisciplineService } from './src/services/discipline.service.js';
+        import { getProgressService } from './src/services/progress.service.js';
+        import { getDataMigration, autoMigrate } from './src/utils/migration.util.js';
+        import { Discipline } from './src/models/discipline.model.js';
+        import { DailyProgress } from './src/models/progress.model.js';
+        
+        const output = document.getElementById('output');
+        
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.textContent = message;
+            output.appendChild(div);
+            console.log(message);
+        }
+        
+        function clearOutput() {
+            output.innerHTML = '';
+        }
+        
+        // Test Functions
+        window.runAllTests = async function() {
+            clearOutput();
+            log('Starting comprehensive test suite...', 'info');
+            
+            await testMigration();
+            await testDisciplineService();
+            await testProgressService();
+            await testBackwardCompatibility();
+            
+            log('✅ All tests completed!', 'success');
+        };
+        
+        window.testMigration = async function() {
+            clearOutput();
+            log('Testing Data Migration...', 'info');
+            
+            try {
+                const migration = getDataMigration();
+                
+                // Check if migration is needed
+                const needsMigration = await migration.needsMigration();
+                log(`Migration needed: ${needsMigration}`, 'info');
+                
+                if (needsMigration) {
+                    // Run migration
+                    const result = await migration.migrate();
+                    
+                    if (result.success) {
+                        log(`✅ Migration successful to version ${result.version}`, 'success');
+                        
+                        // Validate migration
+                        const validation = await migration.validateMigration();
+                        if (validation.valid) {
+                            log(`✅ Validation passed: ${validation.disciplines} disciplines, ${validation.streaks} streaks`, 'success');
+                        } else {
+                            log(`❌ Validation failed: ${validation.error}`, 'error');
+                        }
+                    } else {
+                        log(`❌ Migration failed: ${result.error}`, 'error');
+                    }
+                } else {
+                    log('✅ No migration needed - data is up to date', 'success');
+                }
+            } catch (error) {
+                log(`❌ Migration test error: ${error.message}`, 'error');
+            }
+        };
+        
+        window.testDisciplineService = async function() {
+            clearOutput();
+            log('Testing Discipline Service...', 'info');
+            
+            try {
+                const service = getDisciplineService();
+                await service.init();
+                
+                // Get all disciplines
+                const disciplines = service.getAll();
+                log(`Found ${disciplines.length} disciplines`, 'info');
+                
+                disciplines.forEach(d => {
+                    log(`  - ${d.icon} ${d.name}: Target ${d.target} ${d.unit}`, 'info');
+                });
+                
+                // Test adding a discipline
+                const newDiscipline = await service.add({
+                    name: 'Test Discipline',
+                    target: 100,
+                    icon: '🧪',
+                    category: 'test'
+                });
+                log(`✅ Added test discipline: ${newDiscipline.name}`, 'success');
+                
+                // Test updating
+                const updated = await service.update(newDiscipline.id, {
+                    target: 150
+                });
+                log(`✅ Updated target to ${updated.target}`, 'success');
+                
+                // Test deletion
+                await service.delete(newDiscipline.id);
+                log('✅ Deleted test discipline', 'success');
+                
+                // Test statistics
+                const stats = service.getStatistics();
+                log(`Statistics: ${JSON.stringify(stats, null, 2)}`, 'info');
+                
+            } catch (error) {
+                log(`❌ Discipline service test error: ${error.message}`, 'error');
+            }
+        };
+        
+        window.testProgressService = async function() {
+            clearOutput();
+            log('Testing Progress Service...', 'info');
+            
+            try {
+                const service = getProgressService();
+                await service.init();
+                
+                // Get today's progress
+                const today = service.getToday();
+                log(`Today's date: ${today.date}`, 'info');
+                log(`Today's progress: ${JSON.stringify(today.disciplines)}`, 'info');
+                
+                // Test updating progress
+                await service.updateTodayProgress('pushups', 10, 'add');
+                const updated = service.getToday();
+                log(`✅ Updated pushups: ${updated.getProgress('pushups')}`, 'success');
+                
+                // Test getting last 7 days
+                const last7Days = await service.getLastNDays(7);
+                log(`Found ${last7Days.length} days of progress`, 'info');
+                
+                last7Days.forEach(day => {
+                    const hasData = Object.keys(day.disciplines).length > 0;
+                    if (hasData) {
+                        log(`  ${day.date}: ${JSON.stringify(day.disciplines)}`, 'info');
+                    }
+                });
+                
+                // Test streaks
+                const disciplineService = getDisciplineService();
+                await disciplineService.init();
+                const disciplines = disciplineService.getAll();
+                
+                await service.calculateAllStreaks(disciplines);
+                
+                disciplines.forEach(d => {
+                    const streak = service.getStreak(d.id);
+                    if (streak.currentStreak > 0) {
+                        log(`  ${d.name}: ${streak.currentStreak} day streak`, 'info');
+                    }
+                });
+                
+            } catch (error) {
+                log(`❌ Progress service test error: ${error.message}`, 'error');
+            }
+        };
+        
+        window.testBackwardCompatibility = async function() {
+            clearOutput();
+            log('Testing Backward Compatibility...', 'info');
+            
+            try {
+                // Check for old format data
+                const oldDisciplines = localStorage.getItem('disciplines');
+                if (oldDisciplines) {
+                    log('Found old disciplines data', 'info');
+                    log(oldDisciplines.substring(0, 200) + '...', 'info');
+                }
+                
+                // Check for old progress data
+                let oldProgressCount = 0;
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.startsWith('day_') && !key.endsWith('_v2')) {
+                        oldProgressCount++;
+                    }
+                }
+                log(`Found ${oldProgressCount} days with old progress format`, 'info');
+                
+                // Test auto-migration
+                const migrated = await autoMigrate();
+                if (migrated) {
+                    log('✅ Auto-migration successful', 'success');
+                } else {
+                    log('❌ Auto-migration failed', 'error');
+                }
+                
+                // Verify services work with migrated data
+                const disciplineService = getDisciplineService();
+                const progressService = getProgressService();
+                
+                await disciplineService.init();
+                await progressService.init();
+                
+                const disciplines = disciplineService.getAll();
+                const today = progressService.getToday();
+                
+                log(`✅ Services initialized with ${disciplines.length} disciplines`, 'success');
+                log(`✅ Today's progress loaded: ${today.date}`, 'success');
+                
+            } catch (error) {
+                log(`❌ Compatibility test error: ${error.message}`, 'error');
+            }
+        };
+        
+        window.showCurrentData = async function() {
+            clearOutput();
+            log('Current Data Status:', 'info');
+            
+            try {
+                // Show localStorage contents
+                log(`\nLocalStorage (${localStorage.length} items):`, 'info');
+                for (let i = 0; i < Math.min(localStorage.length, 10); i++) {
+                    const key = localStorage.key(i);
+                    const value = localStorage.getItem(key);
+                    log(`  ${key}: ${value ? value.substring(0, 100) + '...' : 'null'}`, 'info');
+                }
+                
+                if (localStorage.length > 10) {
+                    log(`  ... and ${localStorage.length - 10} more items`, 'info');
+                }
+                
+                // Show disciplines
+                const disciplineService = getDisciplineService();
+                await disciplineService.init();
+                const disciplines = disciplineService.getAll();
+                
+                log(`\nDisciplines (${disciplines.length}):`, 'info');
+                disciplines.forEach(d => {
+                    log(`  ${d.icon} ${d.name} - Target: ${d.target}, ID: ${d.id}`, 'info');
+                });
+                
+                // Show today's progress
+                const progressService = getProgressService();
+                await progressService.init();
+                const today = progressService.getToday();
+                
+                log(`\nToday's Progress (${today.date}):`, 'info');
+                log(JSON.stringify(today.disciplines, null, 2), 'info');
+                
+            } catch (error) {
+                log(`❌ Error showing data: ${error.message}`, 'error');
+            }
+        };
+        
+        window.exportDebugData = async function() {
+            clearOutput();
+            log('Exporting debug data...', 'info');
+            
+            try {
+                const migration = getDataMigration();
+                const debugData = await migration.exportDebugData();
+                
+                // Create download link
+                const blob = new Blob([JSON.stringify(debugData, null, 2)], {
+                    type: 'application/json'
+                });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `discipline-tracker-debug-${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                log('✅ Debug data exported successfully', 'success');
+                log(`Version: ${debugData.version}`, 'info');
+                log(`Timestamp: ${debugData.timestamp}`, 'info');
+                log(`LocalStorage items: ${Object.keys(debugData.localStorage).length}`, 'info');
+                
+            } catch (error) {
+                log(`❌ Export error: ${error.message}`, 'error');
+            }
+        };
+        
+        window.clearTestData = function() {
+            if (confirm('This will clear all test data. Are you sure?')) {
+                clearOutput();
+                
+                // Remove test disciplines
+                const keysToRemove = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && (key.includes('test') || key.includes('Test'))) {
+                        keysToRemove.push(key);
+                    }
+                }
+                
+                keysToRemove.forEach(key => {
+                    localStorage.removeItem(key);
+                    log(`Removed: ${key}`, 'info');
+                });
+                
+                log('✅ Test data cleared', 'success');
+            }
+        };
+        
+        // Auto-run migration on load
+        window.addEventListener('DOMContentLoaded', async () => {
+            log('Page loaded. Checking for required migrations...', 'info');
+            
+            const migrationResult = await autoMigrate();
+            if (migrationResult) {
+                log('✅ Data layer ready', 'success');
+            } else {
+                log('⚠️ Migration issues detected. Please run tests.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

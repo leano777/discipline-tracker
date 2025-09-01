@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Daily Discipline Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: #000;
+            min-height: 100vh;
+            color: #fff;
+            padding-bottom: 80px;
+        }
+
+        .header {
+            background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #222;
+        }
+
+        .date-display {
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Health Scores Dashboard */
+        .scores-dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 15px;
+            background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+            border-radius: 20px;
+            margin: 0 20px 20px;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 15px 10px;
+        }
+
+        .score-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .score-label {
+            font-size: 10px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .health-score { color: #00ff88; }
+        .consistency-score { color: #fbbf24; }
+        .completion-score { color: #6366f1; }
+
+        /* Exercise Grid */
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 0 20px 20px;
+        }
+
+        .exercise-card {
+            background: #0f0f0f;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #1a1a1a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .exercise-card:active {
+            transform: scale(0.95);
+        }
+
+        .exercise-card.completed {
+            background: linear-gradient(135deg, #00ff8810, #00cc6610);
+            border-color: #00ff88;
+        }
+
+        .exercise-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .exercise-name {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .exercise-count {
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .exercise-target {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .exercise-progress {
+            height: 4px;
+            background: #1a1a1a;
+            border-radius: 2px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .exercise-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00cc66);
+            transition: width 0.5s ease;
+        }
+
+        /* Quick Add Section */
+        .quick-add-section {
+            padding: 0 20px 20px;
+        }
+
+        .quick-add-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .quick-btn {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .quick-btn:active {
+            background: #00ff88;
+            color: #000;
+        }
+
+        /* Month Overview */
+        .month-overview {
+            background: #0f0f0f;
+            margin: 20px;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #1a1a1a;
+        }
+
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 15px;
+        }
+
+        .month-day {
+            aspect-ratio: 1;
+            background: #1a1a1a;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            position: relative;
+        }
+
+        .month-day.completed {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #000;
+        }
+
+        .month-day.partial {
+            background: linear-gradient(135deg, #666, #444);
+        }
+
+        .month-day.today {
+            border: 2px solid #00ff88;
+        }
+
+        .month-day-number {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .month-day-percent {
+            font-size: 9px;
+            opacity: 0.8;
+        }
+
+        /* Sleep Section */
+        .sleep-section {
+            background: linear-gradient(135deg, #6366f120, #8b5cf620);
+            margin: 0 20px 20px;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #6366f140;
+        }
+
+        .sleep-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .time-input {
+            background: #1a1a1a;
+            border: 2px solid #333;
+            color: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #333;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 20px;
+            background: #0a0a0a;
+            border: 2px solid #333;
+            color: #fff;
+            font-size: 32px;
+            text-align: center;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .modal-btn.cancel {
+            background: #333;
+            color: #fff;
+        }
+
+        .modal-btn.save {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #000;
+        }
+
+        /* Reports */
+        .report-section {
+            background: #0f0f0f;
+            margin: 0 20px 20px;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #1a1a1a;
+        }
+
+        .report-title {
+            font-size: 16px;
+            color: #00ff88;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .report-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+
+        .report-highlight {
+            color: #00ff88;
+            font-weight: 600;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0a0a0a;
+            border-top: 1px solid #222;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #666;
+            padding: 10px;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-btn.active {
+            color: #00ff88;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #000;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .sleep-chart {
+            background: #0f0f0f;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 0 20px 20px;
+            border: 1px solid #1a1a1a;
+        }
+
+        .sleep-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 150px;
+            margin: 20px 0;
+        }
+
+        .sleep-bar {
+            flex: 1;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            margin: 0 2px;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+        }
+
+        .sleep-bar-label {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: #666;
+        }
+
+        .sleep-status {
+            background: #0f0f0f;
+            margin: 0 20px 20px;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #1a1a1a;
+            text-align: center;
+        }
+
+        .sleep-status-value {
+            font-size: 48px;
+            font-weight: 700;
+            color: #6366f1;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Modal for input -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title" id="modal-title">Add Reps</div>
+            <input type="number" class="modal-input" id="modal-input" placeholder="0">
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+                <button class="modal-btn save" onclick="saveModal()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today Page -->
+    <div id="page-today" class="page active">
+        <div class="header">
+            <div class="date-display" id="current-date"></div>
+            
+            <div class="scores-dashboard">
+                <div class="score-item">
+                    <div class="score-value health-score" id="health-score">0</div>
+                    <div class="score-label">Health</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value consistency-score" id="consistency-score">0%</div>
+                    <div class="score-label">Consistency</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value completion-score" id="today-completion">0%</div>
+                    <div class="score-label">Today</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="exercise-grid" id="exercise-grid"></div>
+
+        <div class="quick-add-section">
+            <div style="font-size: 12px; color: #666; margin-bottom: 10px; text-align: center;">QUICK ADD TO ALL</div>
+            <div class="quick-add-grid">
+                <button class="quick-btn" onclick="quickAddAll(5)">+5</button>
+                <button class="quick-btn" onclick="quickAddAll(10)">+10</button>
+                <button class="quick-btn" onclick="quickAddAll(15)">+15</button>
+                <button class="quick-btn" onclick="quickAddAll(20)">+20</button>
+                <button class="quick-btn" onclick="quickAddAll(25)">+25</button>
+            </div>
+        </div>
+
+        <div class="month-overview">
+            <div style="font-size: 14px; color: #888; margin-bottom: 10px;">THIS MONTH</div>
+            <div class="month-grid" id="month-overview-grid"></div>
+        </div>
+    </div>
+
+    <!-- Sleep Page -->
+    <div id="page-sleep" class="page">
+        <div class="header">
+            <div class="date-display">Sleep Tracking</div>
+        </div>
+
+        <div class="sleep-status">
+            <div class="sleep-status-value" id="last-sleep">0h</div>
+            <div style="font-size: 12px; color: #666;">LAST NIGHT</div>
+        </div>
+
+        <div class="sleep-section">
+            <div style="text-align: center; margin-bottom: 15px;">
+                <div style="font-size: 14px; color: #888;">LOG TONIGHT'S SLEEP</div>
+            </div>
+            <div class="sleep-inputs">
+                <input type="time" class="time-input" id="bedtime" placeholder="Bedtime">
+                <input type="time" class="time-input" id="waketime" placeholder="Wake time">
+            </div>
+            <button class="btn-primary" onclick="saveSleep()">Save Sleep Data</button>
+        </div>
+
+        <div class="sleep-chart">
+            <div style="font-size: 14px; color: #888; margin-bottom: 10px;">LAST 7 NIGHTS</div>
+            <div class="sleep-bars" id="sleep-bars"></div>
+        </div>
+    </div>
+
+    <!-- Reports Page -->
+    <div id="page-reports" class="page">
+        <div class="header">
+            <div class="date-display">Your Progress Report</div>
+        </div>
+
+        <div class="report-section">
+            <div class="report-title">Exercise Performance</div>
+            <div class="report-text" id="exercise-report"></div>
+        </div>
+
+        <div class="report-section">
+            <div class="report-title">Sleep Analysis</div>
+            <div class="report-text" id="sleep-report"></div>
+        </div>
+
+        <div class="report-section">
+            <div class="report-title">Consistency Tracking</div>
+            <div class="report-text" id="consistency-report"></div>
+        </div>
+
+        <div class="report-section">
+            <div class="report-title">Recommendations</div>
+            <div class="report-text" id="recommendations"></div>
+        </div>
+    </div>
+
+    <!-- Settings Page -->
+    <div id="page-settings" class="page">
+        <div class="header">
+            <div class="date-display">Settings</div>
+        </div>
+
+        <div class="report-section">
+            <div style="font-size: 14px; color: #888; margin-bottom: 15px;">CLOUD SYNC</div>
+            <div style="padding: 15px; background: #1a1a1a; border-radius: 12px; margin-bottom: 10px;">
+                <div style="font-size: 12px; color: #666; margin-bottom: 10px;">SYNC ID (Share across devices)</div>
+                <input type="text" id="sync-id" placeholder="Enter or generate sync ID" style="width: 100%; padding: 10px; background: #0a0a0a; border: 2px solid #333; color: #fff; border-radius: 8px; margin-bottom: 10px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button onclick="generateSyncId()" style="padding: 10px; background: #2a2a2a; color: #fff; border: none; border-radius: 8px; cursor: pointer;">Generate ID</button>
+                    <button onclick="saveSyncId()" style="padding: 10px; background: #00ff88; color: #000; border: none; border-radius: 8px; cursor: pointer;">Save ID</button>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="btn-primary" onclick="syncToCloud()" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">↑ Upload to Cloud</button>
+                <button class="btn-primary" onclick="syncFromCloud()" style="background: linear-gradient(135deg, #00ff88, #00cc66);">↓ Download from Cloud</button>
+            </div>
+            <div id="sync-status" style="text-align: center; margin-top: 10px; font-size: 12px; color: #666;"></div>
+        </div>
+
+        <div class="report-section">
+            <div style="font-size: 14px; color: #888; margin-bottom: 15px;">DAILY TARGETS</div>
+            <div id="disciplines-list"></div>
+        </div>
+
+        <div class="report-section">
+            <button class="btn-primary" onclick="moveTodayToYesterday()">Move Today's Data to Yesterday</button>
+            <button class="btn-primary" onclick="resetToday()" style="margin-top: 10px;">Reset Today Only</button>
+            <button class="btn-primary" onclick="resetData()" style="background: linear-gradient(135deg, #ff3366, #ff1744); margin-top: 10px;">Reset All Data</button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-bar">
+        <button class="nav-btn active" onclick="showPage('today', event)">
+            <span class="nav-icon">💪</span>
+            <span>Today</span>
+        </button>
+        <button class="nav-btn" onclick="showPage('sleep', event)">
+            <span class="nav-icon">😴</span>
+            <span>Sleep</span>
+        </button>
+        <button class="nav-btn" onclick="showPage('reports', event)">
+            <span class="nav-icon">📊</span>
+            <span>Reports</span>
+        </button>
+        <button class="nav-btn" onclick="showPage('settings', event)">
+            <span class="nav-icon">⚙️</span>
+            <span>Settings</span>
+        </button>
+    </div>
+
+    <script>
+        // Initialize
+        if(!localStorage.getItem('disciplines')) {
+            localStorage.setItem('disciplines', JSON.stringify([
+                {name: 'Push-ups', target: 50, icon: '💪'},
+                {name: 'Sit-ups', target: 50, icon: '🏋️'},
+                {name: 'Pull-ups', target: 10, icon: '🤸'},
+                {name: 'Squats', target: 50, icon: '🦵'}
+            ]));
+        }
+
+        var currentExercise = null;
+
+        // Cloud Sync Functions
+        function generateSyncId() {
+            var id = 'DT-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            document.getElementById('sync-id').value = id;
+            localStorage.setItem('syncId', id);
+            document.getElementById('sync-status').textContent = 'Generated new ID: ' + id;
+        }
+
+        function saveSyncId() {
+            var id = document.getElementById('sync-id').value.trim();
+            if(id) {
+                localStorage.setItem('syncId', id);
+                document.getElementById('sync-status').textContent = 'Sync ID saved: ' + id;
+            } else {
+                document.getElementById('sync-status').textContent = 'Please enter a valid ID';
+            }
+        }
+
+        function getAllData() {
+            var data = {
+                disciplines: localStorage.getItem('disciplines'),
+                syncId: localStorage.getItem('syncId'),
+                days: {}
+            };
+            
+            // Get all day data
+            for(var i = 0; i < localStorage.length; i++) {
+                var key = localStorage.key(i);
+                if(key.startsWith('day_')) {
+                    data.days[key] = localStorage.getItem(key);
+                }
+            }
+            
+            return data;
+        }
+
+        function setAllData(data) {
+            // Clear existing day data
+            var keysToRemove = [];
+            for(var i = 0; i < localStorage.length; i++) {
+                var key = localStorage.key(i);
+                if(key.startsWith('day_')) {
+                    keysToRemove.push(key);
+                }
+            }
+            keysToRemove.forEach(function(key) {
+                localStorage.removeItem(key);
+            });
+            
+            // Set new data
+            if(data.disciplines) localStorage.setItem('disciplines', data.disciplines);
+            if(data.syncId) localStorage.setItem('syncId', data.syncId);
+            
+            // Set all day data
+            for(var key in data.days) {
+                localStorage.setItem(key, data.days[key]);
+            }
+        }
+
+        async function syncToCloud() {
+            var syncId = localStorage.getItem('syncId');
+            if(!syncId) {
+                document.getElementById('sync-status').textContent = 'Please generate or enter a Sync ID first';
+                return;
+            }
+            
+            document.getElementById('sync-status').textContent = 'Uploading...';
+            
+            var data = getAllData();
+            data.lastSync = new Date().toISOString();
+            
+            try {
+                // Using JSONBin.io free service (replace with your own API key from jsonbin.io)
+                // For demo purposes, using a public bin that anyone can update
+                // In production, you'd want to use your own secure backend
+                var response = await fetch('https://api.jsonbin.io/v3/b/6762c9f5ad19ca34f8da5b36', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': '$2a$10$JKpPfJLpR5VmZBKcW9Qb9OSSxVXLq6YLQxh.xENKRZhHPMXNJ2jGy'
+                    },
+                    body: JSON.stringify({ [syncId]: data })
+                });
+                
+                if(response.ok) {
+                    document.getElementById('sync-status').textContent = 'Uploaded successfully at ' + new Date().toLocaleTimeString();
+                } else {
+                    // Fallback to localStorage-based approach for demo
+                    localStorage.setItem('cloud_' + syncId, JSON.stringify(data));
+                    document.getElementById('sync-status').textContent = 'Saved locally (demo mode) at ' + new Date().toLocaleTimeString();
+                }
+            } catch(e) {
+                // Fallback for demo purposes - store in localStorage with special prefix
+                localStorage.setItem('cloud_' + syncId, JSON.stringify(data));
+                document.getElementById('sync-status').textContent = 'Saved locally (demo mode) at ' + new Date().toLocaleTimeString();
+            }
+        }
+
+        async function syncFromCloud() {
+            var syncId = localStorage.getItem('syncId') || document.getElementById('sync-id').value.trim();
+            if(!syncId) {
+                document.getElementById('sync-status').textContent = 'Please enter a Sync ID first';
+                return;
+            }
+            
+            localStorage.setItem('syncId', syncId);
+            document.getElementById('sync-id').value = syncId;
+            document.getElementById('sync-status').textContent = 'Downloading...';
+            
+            try {
+                var response = await fetch('https://api.jsonbin.io/v3/b/6762c9f5ad19ca34f8da5b36/latest', {
+                    headers: {
+                        'X-Master-Key': '$2a$10$JKpPfJLpR5VmZBKcW9Qb9OSSxVXLq6YLQxh.xENKRZhHPMXNJ2jGy'
+                    }
+                });
+                
+                if(response.ok) {
+                    var result = await response.json();
+                    var data = result.record[syncId];
+                    if(data) {
+                        setAllData(data);
+                        document.getElementById('sync-status').textContent = 'Downloaded successfully. Last sync: ' + new Date(data.lastSync).toLocaleString();
+                        loadToday();
+                        calculateScores();
+                        loadSettings();
+                    } else {
+                        document.getElementById('sync-status').textContent = 'No data found for this Sync ID';
+                    }
+                } else {
+                    throw new Error('Failed to fetch');
+                }
+            } catch(e) {
+                // Fallback for demo purposes - check localStorage
+                var localData = localStorage.getItem('cloud_' + syncId);
+                if(localData) {
+                    var data = JSON.parse(localData);
+                    setAllData(data);
+                    document.getElementById('sync-status').textContent = 'Loaded from local (demo mode). Last sync: ' + new Date(data.lastSync).toLocaleString();
+                    loadToday();
+                    calculateScores();
+                    loadSettings();
+                } else {
+                    document.getElementById('sync-status').textContent = 'No data found for this Sync ID';
+                }
+            }
+        }
+
+        // Get today's key (forces new data each day)
+        function getTodayKey() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        // Open modal
+        function openModal(exercise) {
+            currentExercise = exercise;
+            document.getElementById('modal-title').textContent = 'Add ' + exercise;
+            document.getElementById('modal-input').value = '';
+            document.getElementById('modal').classList.add('active');
+            document.getElementById('modal-input').focus();
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            currentExercise = null;
+        }
+
+        // Save modal
+        function saveModal() {
+            var value = parseInt(document.getElementById('modal-input').value) || 0;
+            if(value > 0 && currentExercise) {
+                addReps(currentExercise, value);
+                closeModal();
+            }
+        }
+
+        // Add reps
+        function addReps(exercise, amount) {
+            var id = exercise.toLowerCase().replace(/\s+/g, '');
+            var todayKey = getTodayKey();
+            var data = JSON.parse(localStorage.getItem('day_' + todayKey) || '{}');
+            
+            data[id] = (data[id] || 0) + amount;
+            localStorage.setItem('day_' + todayKey, JSON.stringify(data));
+            
+            loadToday();
+            calculateScores();
+        }
+
+        // Quick add to all
+        function quickAddAll(amount) {
+            var disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            var todayKey = getTodayKey();
+            var data = JSON.parse(localStorage.getItem('day_' + todayKey) || '{}');
+            
+            disciplines.forEach(function(disc) {
+                var id = disc.name.toLowerCase().replace(/\s+/g, '');
+                data[id] = (data[id] || 0) + amount;
+            });
+            
+            localStorage.setItem('day_' + todayKey, JSON.stringify(data));
+            loadToday();
+            calculateScores();
+        }
+
+        // Load today (always shows current day's data)
+        function loadToday() {
+            var disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            var todayKey = getTodayKey();
+            var data = JSON.parse(localStorage.getItem('day_' + todayKey) || '{}');
+            
+            var html = '';
+            disciplines.forEach(function(disc) {
+                var id = disc.name.toLowerCase().replace(/\s+/g, '');
+                // Use data from TODAY only, defaults to 0 if nothing logged today
+                var current = data[id] || 0;
+                var percent = Math.min((current / disc.target) * 100, 100);
+                var completed = current >= disc.target ? ' completed' : '';
+                
+                html += '<div class="exercise-card' + completed + '" onclick="openModal(\'' + disc.name + '\')">';
+                html += '<div class="exercise-icon">' + (disc.icon || '💪') + '</div>';
+                html += '<div class="exercise-name">' + disc.name + '</div>';
+                html += '<div class="exercise-count">' + current + '</div>';
+                html += '<div class="exercise-target">of ' + disc.target + '</div>';
+                html += '<div class="exercise-progress">';
+                html += '<div class="exercise-progress-bar" style="width:' + percent + '%"></div>';
+                html += '</div>';
+                html += '</div>';
+            });
+            
+            document.getElementById('exercise-grid').innerHTML = html;
+            
+            // Update date
+            var date = new Date();
+            document.getElementById('current-date').textContent = date.toLocaleDateString('en-US', {
+                weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+            });
+            
+            // Load month overview
+            loadMonthOverview();
+        }
+
+        // Load month overview
+        function loadMonthOverview() {
+            var today = new Date();
+            var currentMonth = today.getMonth();
+            var currentYear = today.getFullYear();
+            var todayDate = today.getDate();
+            
+            var firstDay = new Date(currentYear, currentMonth, 1);
+            var lastDay = new Date(currentYear, currentMonth + 1, 0);
+            var disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            
+            var html = '';
+            
+            // Add day headers
+            ['S','M','T','W','T','F','S'].forEach(function(day) {
+                html += '<div style="text-align: center; color: #666; font-size: 10px;">' + day + '</div>';
+            });
+            
+            // Add padding for first week
+            for(var p = 0; p < firstDay.getDay(); p++) {
+                html += '<div></div>';
+            }
+            
+            // Add days
+            for(var day = 1; day <= lastDay.getDate(); day++) {
+                // Fix: Use proper date formatting with zero padding
+                var dateKey = currentYear + '-' + 
+                    String(currentMonth + 1).padStart(2, '0') + '-' + 
+                    String(day).padStart(2, '0');
+                var data = JSON.parse(localStorage.getItem('day_' + dateKey) || '{}');
+                
+                var dayTotal = 0;
+                var dayPercent = 0;
+                disciplines.forEach(function(disc) {
+                    var id = disc.name.toLowerCase().replace(/\s+/g, '');
+                    var amount = data[id] || 0;
+                    dayPercent += Math.min((amount / disc.target) * 100, 100) / disciplines.length;
+                });
+                dayPercent = Math.round(dayPercent);
+                
+                var status = dayPercent >= 100 ? ' completed' : dayPercent > 0 ? ' partial' : '';
+                var isToday = day === todayDate ? ' today' : '';
+                
+                html += '<div class="month-day' + status + isToday + '">';
+                html += '<div class="month-day-number">' + day + '</div>';
+                if(dayPercent > 0) {
+                    html += '<div class="month-day-percent">' + dayPercent + '%</div>';
+                }
+                html += '</div>';
+            }
+            
+            document.getElementById('month-overview-grid').innerHTML = html;
+        }
+
+        // Calculate scores
+        function calculateScores() {
+            var today = new Date();
+            var todayKey = getTodayKey();
+            
+            // Calculate consistency (last 7 days)
+            var daysActive = 0;
+            for(var i = 0; i < 7; i++) {
+                var d = new Date();
+                d.setDate(today.getDate() - i);
+                var dateKey = d.toISOString().split('T')[0];
+                var data = JSON.parse(localStorage.getItem('day_' + dateKey) || '{}');
+                
+                var hasActivity = false;
+                var disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+                disciplines.forEach(function(disc) {
+                    var id = disc.name.toLowerCase().replace(/\s+/g, '');
+                    if(data[id] > 0) hasActivity = true;
+                });
+                
+                if(hasActivity) daysActive++;
+            }
+            var consistencyScore = Math.round((daysActive / 7) * 100);
+            
+            // Calculate today's completion
+            var todayData = JSON.parse(localStorage.getItem('day_' + todayKey) || '{}');
+            var disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            
+            var todayCompletion = 0;
+            disciplines.forEach(function(disc) {
+                var id = disc.name.toLowerCase().replace(/\s+/g, '');
+                var percent = Math.min((todayData[id] || 0) / disc.target * 100, 100);
+                todayCompletion += percent / disciplines.length;
+            });
+            todayCompletion = Math.round(todayCompletion);
+            
+            // Calculate average sleep
+            var totalSleep = 0;
+            var sleepDays = 0;
+            for(var i = 1; i <= 7; i++) {
+                var d = new Date();
+                d.setDate(today.getDate() - i);
+                var dateKey = d.toISOString().split('T')[0];
+                var data = JSON.parse(localStorage.getItem('day_' + dateKey) || '{}');
+                if(data.sleep) {
+                    totalSleep += data.sleep;
+                    sleepDays++;
+                }
+            }
+            var avgSleep = sleepDays > 0 ? totalSleep / sleepDays : 0;
+            
+            // Calculate health score
+            var sleepScore = Math.min((avgSleep / 8) * 100, 100);
+            var healthScore = Math.round(todayCompletion * 0.4 + consistencyScore * 0.3 + sleepScore * 0.3);
+            
+            // Update UI
+            document.getElementById('health-score').textContent = healthScore;
+            document.getElementById('consistency-score').textContent = consistencyScore + '%';
+            document.getElementById('today-completion').textContent = todayCompletion + '%';
+        }
+
+        // Move today's data to yesterday
+        function moveTodayToYesterday() {
+            var todayKey = getTodayKey();
+            var todayData = localStorage.getItem('day_' + todayKey);
+            
+            if(!todayData || todayData === '{}') {
+                alert('No data to move from today.');
+                return;
+            }
+            
+            // Calculate yesterday's key
+            var yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            var yesterdayKey = yesterday.toISOString().split('T')[0];
+            
+            // Check if yesterday already has data
+            var yesterdayData = localStorage.getItem('day_' + yesterdayKey);
+            var message = 'Move today\'s data to yesterday (' + yesterday.toLocaleDateString() + ')?';
+            
+            if(yesterdayData && yesterdayData !== '{}') {
+                message = 'Yesterday already has data. Overwrite yesterday (' + yesterday.toLocaleDateString() + ') with today\'s data?';
+            }
+            
+            if(confirm(message)) {
+                // Move the data
+                localStorage.setItem('day_' + yesterdayKey, todayData);
+                // Clear today
+                localStorage.removeItem('day_' + todayKey);
+                
+                alert('Data moved successfully!');
+                loadToday();
+                calculateScores();
+                loadMonthOverview();
+                
+                // Sync to cloud if sync ID exists
+                if(localStorage.getItem('syncId')) {
+                    syncToCloud();
+                }
+            }
+        }
+        
+        // Force move data now (for debugging)
+        function forceMoveData() {
+            var today = new Date();
+            var todayKey = today.toISOString().split('T')[0];
+            
+            var yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            var yesterdayKey = yesterday.toISOString().split('T')[0];
+            
+            console.log('Today key:', todayKey);
+            console.log('Yesterday key:', yesterdayKey);
+            
+            var todayData = localStorage.getItem('day_' + todayKey);
+            console.log('Today data:', todayData);
+            
+            if(todayData && todayData !== '{}') {
+                localStorage.setItem('day_' + yesterdayKey, todayData);
+                localStorage.removeItem('day_' + todayKey);
+                console.log('Data moved from', todayKey, 'to', yesterdayKey);
+                
+                // Reload everything
+                loadToday();
+                calculateScores();
+                loadMonthOverview();
+                
+                return 'Data moved successfully';
+            } else {
+                console.log('No data found for today:', todayKey);
+                
+                // Check all localStorage keys to see what's there
+                console.log('All localStorage keys:');
+                for(var i = 0; i < localStorage.length; i++) {
+                    var key = localStorage.key(i);
+                    if(key.startsWith('day_')) {
+                        console.log(key, ':', localStorage.getItem(key));
+                    }
+                }
+                return 'No data to move';
+            }
+        }
+
+        // Reset today only
+        function resetToday() {
+            var todayKey = getTodayKey();
+            localStorage.removeItem('day_' + todayKey);
+            loadToday();
+            calculateScores();
+        }
+
+        // Save sleep
+        function saveSleep() {
+            var bed = document.getElementById('bedtime').value;
+            var wake = document.getElementById('waketime').value;
+            
+            if(bed && wake) {
+                var b = new Date('2000-01-01 ' + bed);
+                var w = new Date('2000-01-01 ' + wake);
+                if(w < b) w = new Date('2000-01-02 ' + wake);
+                var hours = (w - b) / (1000 * 60 * 60);
+                
+                // Save to yesterday's date (last night)
+                var yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                var yesterdayKey = yesterday.toISOString().split('T')[0];
+                var data = JSON.parse(localStorage.getItem('day_' + yesterdayKey) || '{}');
+                data.bedtime = bed;
+                data.waketime = wake;
+                data.sleep = hours;
+                localStorage.setItem('day_' + yesterdayKey, JSON.stringify(data));
+                
+                document.getElementById('last-sleep').textContent = hours.toFixed(1) + 'h';
+                calculateScores();
+                loadSleepChart();
+            }
+        }
+
+        // Load sleep page
+        function loadSleepPage() {
+            // Show last night's sleep
+            var yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            var yesterdayKey = yesterday.toISOString().split('T')[0];
+            var data = JSON.parse(localStorage.getItem('day_' + yesterdayKey) || '{}');
+            
+            if(data.sleep) {
+                document.getElementById('last-sleep').textContent = data.sleep.toFixed(1) + 'h';
+            } else {
+                document.getElementById('last-sleep').textContent = '0h';
+            }
+            
+            loadSleepChart();
+        }
+
+        // Load sleep chart
+        function loadSleepChart() {
+            var today = new Date();
+            var sleepData = [];
+            
+            for(var i = 7; i >= 1; i--) {
+                var d = new Date();
+                d.setDate(today.getDate() - i);
+                var dateKey = d.toISOString().split('T')[0];
+                var data = JSON.parse(localStorage.getItem('day_' + dateKey) || '{}');
+                sleepData.push({
+                    date: d,
+                    hours: data.sleep || 0
+                });
+            }
+            
+            var barsHtml = '';
+            var maxSleep = Math.max(...sleepData.map(d => d.hours), 10);
+            
+            sleepData.forEach(function(day) {
+                var height = (day.hours / maxSleep) * 100;
+                var dayName = ['S','M','T','W','T','F','S'][day.date.getDay()];
+                
+                barsHtml += '<div class="sleep-bar" style="height:' + height + '%">';
+                barsHtml += '<div class="sleep-bar-label">' + dayName + '</div>';
+                barsHtml += '</div>';
+            });
+            
+            document.getElementById('sleep-bars').innerHTML = barsHtml;
+        }
+
+        // Generate reports
+        function generateReports() {
+            var today = new Date();
+            var disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            
+            // Gather data for last 7 days (including yesterday but not today if empty)
+            var totalExercise = 0;
+            var totalSleep = 0;
+            var daysActive = 0;
+            var sleepDays = 0;
+            var bestDay = {date: null, percent: 0};
+            var yesterday = null;
+            var yesterdayData = {};
+            var yesterdayPercent = 0;
+            
+            for(var i = 1; i <= 7; i++) { // Start from 1 to skip today, include last 7 complete days
+                var d = new Date();
+                d.setDate(today.getDate() - i);
+                var dateKey = d.toISOString().split('T')[0];
+                var data = JSON.parse(localStorage.getItem('day_' + dateKey) || '{}');
+                
+                // Store yesterday's data specifically
+                if(i === 1) {
+                    yesterday = d;
+                    yesterdayData = data;
+                }
+                
+                var dayTotal = 0;
+                var dayPercent = 0;
+                disciplines.forEach(function(disc) {
+                    var id = disc.name.toLowerCase().replace(/\s+/g, '');
+                    var amount = data[id] || 0;
+                    dayTotal += amount;
+                    dayPercent += Math.min((amount / disc.target) * 100, 100) / disciplines.length;
+                });
+                
+                if(i === 1) {
+                    yesterdayPercent = dayPercent;
+                }
+                
+                if(dayTotal > 0) {
+                    daysActive++;
+                    if(dayPercent > bestDay.percent) {
+                        bestDay = {date: d, percent: dayPercent};
+                    }
+                }
+                
+                totalExercise += dayTotal;
+                
+                if(data.sleep) {
+                    totalSleep += data.sleep;
+                    sleepDays++;
+                }
+            }
+            
+            // Exercise Report
+            var exerciseReport = '';
+            
+            // Add yesterday's specific performance
+            if(yesterday && Object.keys(yesterdayData).length > 0) {
+                var yesterdayTotal = 0;
+                var yesterdayPercent = 0;
+                disciplines.forEach(function(disc) {
+                    var id = disc.name.toLowerCase().replace(/\s+/g, '');
+                    yesterdayTotal += yesterdayData[id] || 0;
+                    yesterdayPercent += Math.min((yesterdayData[id] || 0) / disc.target * 100, 100) / disciplines.length;
+                });
+                
+                if(yesterdayTotal > 0) {
+                    exerciseReport += 'Yesterday you completed <span class="report-highlight">' + yesterdayTotal + ' reps</span> ';
+                    exerciseReport += 'achieving <span class="report-highlight">' + Math.round(yesterdayPercent) + '% of your goals</span>. ';
+                }
+            }
+            
+            if(daysActive === 0) {
+                exerciseReport += 'You haven\'t logged any exercises in the past week. Time to get started!';
+            } else {
+                exerciseReport += 'Over the past week, you\'ve been active for <span class="report-highlight">' + daysActive + ' out of 7 days</span>. ';
+                exerciseReport += 'Total weekly reps: <span class="report-highlight">' + totalExercise + '</span>. ';
+                
+                if(bestDay.date) {
+                    exerciseReport += 'Best day was ' + bestDay.date.toLocaleDateString('en-US', {weekday: 'long'}) + ' at ' + Math.round(bestDay.percent) + '%.';
+                }
+            }
+            document.getElementById('exercise-report').innerHTML = exerciseReport;
+            
+            // Sleep Report  
+            var sleepReport = '';
+            if(yesterdayData.sleep) {
+                sleepReport += 'Last night you slept <span class="report-highlight">' + yesterdayData.sleep.toFixed(1) + ' hours</span>. ';
+            }
+            
+            if(sleepDays === 0) {
+                sleepReport += 'No other sleep data recorded this week. Track your sleep to understand recovery patterns.';
+            } else {
+                var avgSleep = totalSleep / sleepDays;
+                sleepReport += 'Weekly average: <span class="report-highlight">' + avgSleep.toFixed(1) + ' hours per night</span> over ' + sleepDays + ' nights. ';
+                
+                if(avgSleep < 7) {
+                    sleepReport += 'Below the recommended 7-9 hours. Consider earlier bedtimes.';
+                } else if(avgSleep < 9) {
+                    sleepReport += 'Within the healthy range. Keep it up!';
+                } else {
+                    sleepReport += 'Excellent sleep for recovery.';
+                }
+            }
+            document.getElementById('sleep-report').innerHTML = sleepReport;
+            
+            // Consistency Report
+            var consistencyScore = Math.round((daysActive / 7) * 100);
+            var consistencyReport = 'Your 7-day consistency is <span class="report-highlight">' + consistencyScore + '%</span>. ';
+            
+            if(consistencyScore === 100) {
+                consistencyReport += 'Perfect week! Excellent habit building.';
+            } else if(consistencyScore >= 70) {
+                consistencyReport += 'Strong commitment. Aim for 100%!';
+            } else {
+                consistencyReport += 'Building momentum. Focus on daily check-ins.';
+            }
+            document.getElementById('consistency-report').innerHTML = consistencyReport;
+            
+            // Recommendations based on today's progress
+            var todayKey = getTodayKey();
+            var todayData = JSON.parse(localStorage.getItem('day_' + todayKey) || '{}');
+            
+            var todayPercent = 0;
+            disciplines.forEach(function(disc) {
+                var id = disc.name.toLowerCase().replace(/\s+/g, '');
+                todayPercent += Math.min((todayData[id] || 0) / disc.target * 100, 100) / disciplines.length;
+            });
+            
+            var recommendations = '';
+            if(todayPercent === 0) {
+                recommendations = 'Today is a fresh start. Begin with just 5 reps of each exercise.';
+            } else if(todayPercent < 50) {
+                recommendations = 'Today\'s progress: <span class="report-highlight">' + Math.round(todayPercent) + '%</span>. Keep pushing!';
+            } else if(todayPercent < 100) {
+                recommendations = 'Great work today at <span class="report-highlight">' + Math.round(todayPercent) + '%</span>. Finish strong!';
+            } else {
+                recommendations = 'Perfect day! You hit 100% of your targets.';
+            }
+            
+            // Add yesterday comparison if applicable
+            if(yesterday && yesterdayPercent > 0 && todayPercent > 0) {
+                if(todayPercent > yesterdayPercent) {
+                    recommendations += ' You\'re ahead of yesterday\'s pace!';
+                } else if(todayPercent < yesterdayPercent) {
+                    recommendations += ' Push to beat yesterday\'s ' + Math.round(yesterdayPercent) + '%.';
+                }
+            }
+            
+            document.getElementById('recommendations').innerHTML = recommendations;
+        }
+
+        // Load settings
+        function loadSettings() {
+            var disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            var html = '';
+            
+            disciplines.forEach(function(disc, i) {
+                html += '<div style="display: flex; align-items: center; padding: 15px; background: #1a1a1a; border-radius: 12px; margin-bottom: 10px;">';
+                html += '<div style="flex: 1;">' + disc.name + '</div>';
+                html += '<div style="display: flex; align-items: center; gap: 10px;">';
+                html += '<button onclick="adjustTarget(' + i + ', -5)" style="width: 32px; height: 32px; background: #2a2a2a; color: #fff; border: none; border-radius: 6px; cursor: pointer;">-</button>';
+                html += '<div style="min-width: 40px; text-align: center;">' + disc.target + '</div>';
+                html += '<button onclick="adjustTarget(' + i + ', 5)" style="width: 32px; height: 32px; background: #2a2a2a; color: #fff; border: none; border-radius: 6px; cursor: pointer;">+</button>';
+                html += '</div>';
+                html += '</div>';
+            });
+            
+            document.getElementById('disciplines-list').innerHTML = html;
+            
+            // Load existing sync ID if available
+            var syncId = localStorage.getItem('syncId');
+            if(syncId) {
+                document.getElementById('sync-id').value = syncId;
+            }
+        }
+
+        // Adjust target
+        function adjustTarget(index, delta) {
+            var disciplines = JSON.parse(localStorage.getItem('disciplines') || '[]');
+            disciplines[index].target = Math.max(5, disciplines[index].target + delta);
+            localStorage.setItem('disciplines', JSON.stringify(disciplines));
+            loadSettings();
+        }
+
+        // Show page - Fixed to handle event parameter
+        function showPage(page, event) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById('page-' + page).classList.add('active');
+            if(event && event.target) {
+                event.target.closest('.nav-btn').classList.add('active');
+            }
+            
+            if(page === 'sleep') loadSleepPage();
+            if(page === 'reports') generateReports();
+            if(page === 'settings') loadSettings();
+        }
+
+        // Reset data
+        function resetData() {
+            if(confirm('Delete all data?')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // Initialize
+        loadToday();
+        calculateScores();
+        
+        // Force data migration - execute immediately
+        (function forceDataMigration() {
+            // Get all localStorage keys and find any day data
+            var keys = [];
+            for(var i = 0; i < localStorage.length; i++) {
+                var key = localStorage.key(i);
+                if(key && key.startsWith('day_')) {
+                    keys.push(key);
+                }
+            }
+            
+            // Sort keys to find the most recent one with data
+            keys.sort().reverse();
+            
+            var today = new Date();
+            var todayKey = today.toISOString().split('T')[0];
+            var yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            var yesterdayKey = yesterday.toISOString().split('T')[0];
+            
+            // Find if there's data that needs to be moved
+            for(var j = 0; j < keys.length; j++) {
+                var dataKey = keys[j];
+                var dateOnly = dataKey.replace('day_', '');
+                
+                // If we find data for today and it has content
+                if(dateOnly === todayKey) {
+                    var data = localStorage.getItem(dataKey);
+                    if(data && data !== '{}') {
+                        try {
+                            var parsed = JSON.parse(data);
+                            // Check if there's actually exercise data (not just sleep data)
+                            var hasExerciseData = false;
+                            for(var prop in parsed) {
+                                if(prop !== 'sleep' && prop !== 'bedtime' && prop !== 'waketime') {
+                                    hasExerciseData = true;
+                                    break;
+                                }
+                            }
+                            
+                            if(hasExerciseData) {
+                                // Move to yesterday
+                                localStorage.setItem('day_' + yesterdayKey, data);
+                                // Clear today
+                                localStorage.removeItem(dataKey);
+                                console.log('Successfully moved data from ' + todayKey + ' to ' + yesterdayKey);
+                                
+                                // Reload interface
+                                loadToday();
+                                calculateScores();
+                                loadMonthOverview();
+                                break;
+                            }
+                        } catch(e) {
+                            console.log('Error parsing data:', e);
+                        }
+                    }
+                }
+            }
+        })();
+    </script>
+</body>
+</html>

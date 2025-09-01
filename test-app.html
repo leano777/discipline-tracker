@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Daily Discipline Tracker</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 2rem;
+            background: #f8f9fa;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 { color: #007bff; }
+        .status { 
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            font-family: monospace;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0.5rem;
+        }
+        button:hover { background: #0056b3; }
+        #output {
+            background: #f1f3f4;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .log-entry {
+            padding: 0.25rem 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Daily Discipline Tracker - Test Page</h1>
+        
+        <div class="status info">
+            This page tests the core functionality of the app step by step.
+        </div>
+        
+        <div>
+            <button onclick="testServices()">Test Services</button>
+            <button onclick="testComponents()">Test Components</button>
+            <button onclick="testFullApp()">Test Full App</button>
+            <button onclick="clearData()">Clear All Data</button>
+            <button onclick="addSampleData()">Add Sample Data</button>
+        </div>
+        
+        <div id="output"></div>
+    </div>
+
+    <script type="module">
+        const output = document.getElementById('output');
+        
+        function log(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<strong>${type.toUpperCase()}:</strong> ${message}`;
+            output.appendChild(entry);
+            console.log(message);
+        }
+        
+        function clearOutput() {
+            output.innerHTML = '';
+        }
+        
+        window.testServices = async function() {
+            clearOutput();
+            log('Testing services initialization...', 'info');
+            
+            try {
+                // Test discipline service
+                log('Loading discipline service...', 'info');
+                const { getDisciplineService } = await import('./src/services/discipline.service.js');
+                const disciplineService = getDisciplineService();
+                await disciplineService.init();
+                log('✅ Discipline service initialized', 'success');
+                
+                const disciplines = disciplineService.getAll();
+                log(`Found ${disciplines.length} disciplines`, 'info');
+                disciplines.forEach(d => {
+                    log(`  - ${d.icon} ${d.name}: ${d.target} ${d.unit}`, 'info');
+                });
+                
+                // Test progress service
+                log('Loading progress service...', 'info');
+                const { getProgressService } = await import('./src/services/progress.service.js');
+                const progressService = getProgressService();
+                await progressService.init();
+                log('✅ Progress service initialized', 'success');
+                
+                const today = progressService.getToday();
+                log(`Today's date: ${today.date}`, 'info');
+                
+                // Test settings service
+                log('Loading settings service...', 'info');
+                const { getSettingsService } = await import('./src/services/settings.service.js');
+                const settingsService = getSettingsService();
+                await settingsService.init();
+                log('✅ Settings service initialized', 'success');
+                
+                const settings = settingsService.getSettings();
+                log(`Theme: ${settings.theme}`, 'info');
+                
+                log('✅ All services working correctly!', 'success');
+                
+            } catch (error) {
+                log(`❌ Service test failed: ${error.message}`, 'error');
+                console.error(error);
+            }
+        };
+        
+        window.testComponents = async function() {
+            clearOutput();
+            log('Testing Web Components...', 'info');
+            
+            try {
+                // Load components
+                await import('./src/components/discipline-card.js');
+                await import('./src/components/stats-dashboard.js');
+                await import('./src/components/month-calendar.js');
+                await import('./src/components/settings-panel.js');
+                
+                log('✅ All components loaded', 'success');
+                
+                // Test creating components
+                const card = document.createElement('discipline-card');
+                log('✅ Created discipline-card', 'success');
+                
+                const stats = document.createElement('stats-dashboard');
+                log('✅ Created stats-dashboard', 'success');
+                
+                const calendar = document.createElement('month-calendar');
+                log('✅ Created month-calendar', 'success');
+                
+                const settings = document.createElement('settings-panel');
+                log('✅ Created settings-panel', 'success');
+                
+                log('✅ All components working correctly!', 'success');
+                
+            } catch (error) {
+                log(`❌ Component test failed: ${error.message}`, 'error');
+                console.error(error);
+            }
+        };
+        
+        window.testFullApp = async function() {
+            clearOutput();
+            log('Testing full application...', 'info');
+            
+            try {
+                // Test migration
+                log('Checking migration...', 'info');
+                const { autoMigrate } = await import('./src/utils/migration.util.js');
+                const migrationResult = await autoMigrate();
+                log(`Migration result: ${migrationResult}`, 'info');
+                
+                // Load app module
+                log('Loading app module...', 'info');
+                await import('./src/app.js');
+                log('✅ App module loaded', 'success');
+                
+                // Check if app initialized
+                if (window.DisciplineTrackerApp) {
+                    log('✅ App class available', 'success');
+                } else {
+                    log('⚠️ App class not exposed to window', 'warning');
+                }
+                
+                log('✅ Full app test completed!', 'success');
+                log('You can now navigate to the main app at /', 'info');
+                
+            } catch (error) {
+                log(`❌ Full app test failed: ${error.message}`, 'error');
+                console.error(error);
+            }
+        };
+        
+        window.clearData = function() {
+            if (confirm('This will clear all data. Are you sure?')) {
+                clearOutput();
+                localStorage.clear();
+                log('✅ All data cleared', 'success');
+                log('Refresh the page to start fresh', 'info');
+            }
+        };
+        
+        window.addSampleData = async function() {
+            clearOutput();
+            log('Adding sample data...', 'info');
+            
+            try {
+                const { getDisciplineService } = await import('./src/services/discipline.service.js');
+                const { getProgressService } = await import('./src/services/progress.service.js');
+                
+                const disciplineService = getDisciplineService();
+                const progressService = getProgressService();
+                
+                await disciplineService.init();
+                await progressService.init();
+                
+                // Add some progress for today
+                const disciplines = disciplineService.getAll();
+                for (const d of disciplines) {
+                    const randomProgress = Math.floor(Math.random() * d.target * 1.5);
+                    await progressService.updateTodayProgress(d.id, randomProgress, 'set');
+                    log(`Set ${d.name} to ${randomProgress}/${d.target}`, 'info');
+                }
+                
+                log('✅ Sample data added', 'success');
+                
+            } catch (error) {
+                log(`❌ Failed to add sample data: ${error.message}`, 'error');
+            }
+        };
+        
+        // Auto-run basic test on load
+        window.addEventListener('DOMContentLoaded', () => {
+            log('Test page loaded. Click buttons above to test different aspects.', 'info');
+        });
+    </script>
+</body>
+</html>

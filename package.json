@@ -1,0 +1,23 @@
+{
+  "name": "daily-discipline-tracker",
+  "version": "2.0.0",
+  "description": "A modern web application for tracking daily disciplines and building consistent habits",
+  "main": "discipline-tracker-v2.html",
+  "scripts": {
+    "start": "npx http-server -p 8080 -o discipline-tracker-v2.html",
+    "serve": "npx live-server --port=8080 --entry-file=discipline-tracker-v2.html",
+    "test": "echo 'No tests configured yet'"
+  },
+  "keywords": [
+    "discipline-tracker",
+    "habit-tracker",
+    "productivity",
+    "web-app"
+  ],
+  "author": "Marco - Elite SD Construction",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "live-server": "^1.2.2"
+  }
+}

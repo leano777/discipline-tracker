@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate PWA Icons</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 2rem;
+            background: #f8f9fa;
+        }
+        
+        h1 {
+            color: #007bff;
+            margin-bottom: 1rem;
+        }
+        
+        .icon-generator {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .icon-container {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        canvas {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .size-label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        .instructions {
+            background: #e7f3ff;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>PWA Icon Generator</h1>
+    
+    <div class="instructions">
+        <h2>Instructions:</h2>
+        <ol>
+            <li>This page generates all required PWA icons</li>
+            <li>Click each "Download" button to save the icon</li>
+            <li>Create an "icons" folder in your project root</li>
+            <li>Save all icons in that folder with the exact names shown</li>
+        </ol>
+    </div>
+    
+    <div id="icon-generator" class="icon-generator"></div>
+
+    <script>
+        // Icon sizes needed for PWA
+        const iconSizes = [72, 96, 128, 144, 152, 192, 384, 512];
+        
+        // Function to draw icon
+        function drawIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = size;
+            canvas.height = size;
+            
+            // Background gradient
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#007bff');
+            gradient.addColorStop(1, '#0056b3');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            
+            // Add rounded corners effect
+            ctx.globalCompositeOperation = 'destination-in';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, size * 0.15);
+            ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+            
+            // Draw emoji/text
+            ctx.fillStyle = 'white';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Scale font size based on icon size
+            const fontSize = size * 0.5;
+            ctx.font = `${fontSize}px Arial`;
+            
+            // Draw muscle emoji representation
+            ctx.fillText('💪', size / 2, size / 2);
+            
+            // Add app initial for smaller sizes
+            if (size <= 128) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.font = `bold ${size * 0.3}px Arial`;
+                ctx.fillText('D', size * 0.8, size * 0.2);
+            }
+        }
+        
+        // Function to download canvas as PNG
+        function downloadCanvas(canvas, filename) {
+            canvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+        
+        // Generate all icons
+        const container = document.getElementById('icon-generator');
+        
+        iconSizes.forEach(size => {
+            const iconDiv = document.createElement('div');
+            iconDiv.className = 'icon-container';
+            
+            const canvas = document.createElement('canvas');
+            drawIcon(canvas, size);
+            
+            const label = document.createElement('div');
+            label.className = 'size-label';
+            label.textContent = `icon-${size}x${size}.png`;
+            
+            const button = document.createElement('button');
+            button.textContent = 'Download';
+            button.onclick = () => downloadCanvas(canvas, `icon-${size}x${size}.png`);
+            
+            iconDiv.appendChild(canvas);
+            iconDiv.appendChild(label);
+            iconDiv.appendChild(button);
+            container.appendChild(iconDiv);
+        });
+        
+        // Also generate special purpose icons
+        const specialIcons = [
+            { name: 'badge-72x72.png', size: 72, type: 'badge' },
+            { name: 'add-96x96.png', size: 96, type: 'add' },
+            { name: 'stats-96x96.png', size: 96, type: 'stats' }
+        ];
+        
+        specialIcons.forEach(icon => {
+            const iconDiv = document.createElement('div');
+            iconDiv.className = 'icon-container';
+            
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = icon.size;
+            canvas.height = icon.size;
+            
+            // Draw special icons
+            if (icon.type === 'badge') {
+                // Badge icon - circular
+                ctx.fillStyle = '#28a745';
+                ctx.beginPath();
+                ctx.arc(icon.size/2, icon.size/2, icon.size/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = 'white';
+                ctx.font = `bold ${icon.size * 0.5}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('✓', icon.size/2, icon.size/2);
+            } else if (icon.type === 'add') {
+                // Add icon
+                const gradient = ctx.createLinearGradient(0, 0, icon.size, icon.size);
+                gradient.addColorStop(0, '#28a745');
+                gradient.addColorStop(1, '#20c997');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, icon.size, icon.size);
+                
+                ctx.fillStyle = 'white';
+                ctx.font = `bold ${icon.size * 0.6}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('+', icon.size/2, icon.size/2);
+            } else if (icon.type === 'stats') {
+                // Stats icon
+                const gradient = ctx.createLinearGradient(0, 0, icon.size, icon.size);
+                gradient.addColorStop(0, '#ffc107');
+                gradient.addColorStop(1, '#fd7e14');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, icon.size, icon.size);
+                
+                ctx.fillStyle = 'white';
+                ctx.font = `${icon.size * 0.5}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('📊', icon.size/2, icon.size/2);
+            }
+            
+            const label = document.createElement('div');
+            label.className = 'size-label';
+            label.textContent = icon.name;
+            
+            const button = document.createElement('button');
+            button.textContent = 'Download';
+            button.onclick = () => downloadCanvas(canvas, icon.name);
+            
+            iconDiv.appendChild(canvas);
+            iconDiv.appendChild(label);
+            iconDiv.appendChild(button);
+            container.appendChild(iconDiv);
+        });
+    </script>
+</body>
+</html>
